@@ -1,0 +1,48 @@
+pipeline:
+  batch_size: 100
+  max_workers: 4
+  retry:
+    max_attempts: 3
+    backoff_factor: 2.0
+
+input:
+  dicom_path: "/data/input/dicom/"
+  pdf_path: "/data/input/pdf/"
+
+output:
+  dicom_path: "/data/output/dicom/"
+  pdf_path: "/data/output/pdf/"
+  overwrite: false
+
+deidentification:
+  dicom:
+    profile: "PS3.15"
+    keep_private_tags: false
+    replace_with_dummy: true
+    hash_uids: true
+    preserve_tags:
+      - "StudyDate"
+      - "Modality"
+      - "Manufacturer"
+      - "InstitutionName"
+  pdf:
+    positional_indices: [35, 36, 37, 38]
+    ocr_enabled: true
+    ocr_language: "eng"
+
+metadata:
+  database:
+    driver: mysql
+    host: mysql
+    port: 3306
+    database: deid
+    username: deid_user
+    password: secret123
+
+storage:
+  type: "local"
+
+logging:
+  level: "INFO"
+  format: "json"
+  output: "/data/logs/pipeline.log"

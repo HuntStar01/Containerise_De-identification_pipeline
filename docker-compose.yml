@@ -1,0 +1,51 @@
+
+services:
+  # MySQL Database
+  mysql:
+    image: mysql:8.0
+    container_name: deid-mysql
+    command: --default-authentication-plugin=mysql_native_password
+    environment:
+      MYSQL_ROOT_PASSWORD: harshit01
+      MYSQL_DATABASE: deid
+      MYSQL_USER: deid_user 
+      MYSQL_PASSWORD: secret123
+      MYSQL_ROOT_HOST: '%'
+    ports:
+      - "3307:3306"
+    volumes:
+      - ./data/mysql:/var/lib/mysql
+    networks:
+      - deid-net
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pharshit01"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  # De-identification Pipeline
+  pipeline:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile
+    container_name: deid-pipeline
+    environment:
+      DB_PASSWORD: secret123
+      SLACK_WEBHOOK: "dummy"
+    command: ["run", "--config", "/app/config/config.yml"]
+    volumes:
+      - ./data/input:/data/input:ro
+      - ./data/output:/data/output
+      - ./data/logs:/data/logs
+      - ./config:/app/config:ro
+    depends_on:
+      mysql:
+        condition: service_healthy
+    networks:
+      - deid-net
+    restart: unless-stopped
+
+networks:
+  deid-net:
+    driver: bridge

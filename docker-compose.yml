@@ -6,11 +6,11 @@ services:
     container_name: deid-mysql
     command: --default-authentication-plugin=mysql_native_password
     environment:
-      MYSQL_ROOT_PASSWORD: harshit01
-      MYSQL_DATABASE: deid
-      MYSQL_USER: deid_user 
-      MYSQL_PASSWORD: secret123
-      MYSQL_ROOT_HOST: '%'
+      MYSQL_ROOT_PASSWORD: ${MYSQL_ROOT_PASSWORD}
+      MYSQL_DATABASE: ${MYSQL_DATABASE}
+      MYSQL_USER: ${MYSQL_USER}
+      MYSQL_PASSWORD: ${MYSQL_PASSWORD}
+      MYSQL_ROOT_HOST: ${MYSQL_ROOT_HOST}
     ports:
       - "3307:3306"
     volumes:
@@ -19,7 +19,7 @@ services:
       - deid-net
     restart: unless-stopped
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-pharshit01"]
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-p${MYSQL_ROOT_PASSWORD}"]
       interval: 10s
       timeout: 5s
       retries: 5
@@ -31,8 +31,7 @@ services:
       dockerfile: docker/Dockerfile
     container_name: deid-pipeline
     environment:
-      DB_PASSWORD: secret123
-      SLACK_WEBHOOK: "dummy"
+      DB_PASSWORD: ${MYSQL_PASSWORD}
     command: ["run", "--config", "/app/config/config.yml"]
     volumes:
       - ./data/input:/data/input:ro

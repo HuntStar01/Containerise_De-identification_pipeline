@@ -37,7 +37,7 @@ metadata:
     port: 3306
     database: deid
     username: deid_user
-    password: secret123
+    password: ${MYSQL_PASSWORD}
 
 storage:
   type: "local"

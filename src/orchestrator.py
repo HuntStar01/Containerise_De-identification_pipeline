@@ -1,5 +1,6 @@
 import hashlib
 import json
+import os
 import logging
 from datetime import datetime, timezone
 from pathlib import Path
@@ -44,11 +45,12 @@ class PipelineOrchestrator:
     def _get_db_url(self):
         db = self.config["metadata"]["database"]
         driver = db["driver"]
+        password = os.getenv("MYSQL_PASSWORD", db.get("password", ""))
         
         if driver == "mysql":
-            return f"mysql+pymysql://{db['username']}:{db['password']}@{db['host']}:{db['port']}/{db['database']}"
+            return f"mysql+pymysql://{db['username']}:{password}@{db['host']}:{db['port']}/{db['database']}"
         elif driver == "postgresql":
-            return f"postgresql://{db['username']}:{db['password']}@{db['host']}:{db['port']}/{db['database']}"
+            return f"postgresql://{db['username']}:{password}@{db['host']}:{db['port']}/{db['database']}"
         else:
             raise ValueError(f"Unsupported database driver: {driver}")
 
@@ -162,7 +164,6 @@ class PipelineOrchestrator:
                 if result["status"] == "success":
                     self.results_summary["processed"] += 1
                     self._mark_processed(Path(result["input_file"]))
-                    # Store metadata
                     file_type = "dicom" if ".dcm" in result["input_file"].lower() else "pdf"
                     self._save_metadata(result, file_type)
                 else:
